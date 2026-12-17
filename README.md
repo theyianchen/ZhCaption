@@ -1,4 +1,4 @@
-# JP → 繁體中文 Live Transcript（Apple Silicon 即時語音翻譯字幕）
+# ZhCaption — JP → 繁體中文 Live Transcript（Apple Silicon 即時語音翻譯字幕）
 
 [繁體中文介紹（台灣）](#繁體中文介紹) · [本機建置與安裝](#本機建置與安裝) · [English Overview](#english-overview) · [Models & Licenses](#models--third-party-licenses)
 
@@ -36,8 +36,8 @@
 ### 1. 取得原始碼並啟動網頁版
 
 ```bash
-git clone https://github.com/<your-username>/jp-live-translator.git
-cd jp-live-translator
+git clone https://github.com/theyianchen/ZhCaption.git
+cd ZhCaption
 ./start.sh --open
 ```
 
@@ -80,8 +80,8 @@ All neural VAD (**Silero VAD**), ASR (**Cohere Transcribe 2 Nano/2B** or **Whisp
 ### Quick Start (Web UI)
 
 ```bash
-git clone https://github.com/<your-username>/jp-live-translator.git
-cd jp-live-translator
+git clone https://github.com/theyianchen/ZhCaption.git
+cd ZhCaption
 ./start.sh --open
 ```
 
