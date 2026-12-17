@@ -128,6 +128,7 @@ final class AppCoordinator: ObservableObject {
 final class TranscriptWindowController: NSObject, NSWindowDelegate {
     private let coordinator: AppCoordinator
     private var window: NSWindow?
+    private var isTerminating = false
 
     init(coordinator: AppCoordinator) {
         self.coordinator = coordinator
@@ -158,8 +159,16 @@ final class TranscriptWindowController: NSObject, NSWindowDelegate {
         NSApp.activate(ignoringOtherApps: true)
     }
 
+    func closeForTermination() {
+        isTerminating = true
+        window?.orderOut(nil)
+        window?.close()
+    }
+
     func windowWillClose(_ notification: Notification) {
-        NSApp.setActivationPolicy(.accessory)
+        guard !isTerminating else { return }
+        isTerminating = true
+        NSApp.terminate(nil)
     }
 }
 

@@ -629,6 +629,15 @@ final class SubtitleOverlayController: ObservableObject, OverlayContentDelegate 
         isVisible = false
     }
 
+    func close() {
+        cancelHideTimer()
+        isVisible = false
+        panel?.orderOut(nil)
+        panel?.close()
+        panel = nil
+        contentView = nil
+    }
+
     func toggle() {
         if isVisible {
             hide()
