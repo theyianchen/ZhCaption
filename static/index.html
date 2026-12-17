@@ -1,0 +1,2415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日本語 → 繁體中文 Live Transcript</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131823;
+      --surface-2: #1a2130;
+      --border: #252f42;
+      --text: #f3f6fc;
+      --text-muted: #9aa7bd;
+      --accent: #4f8cff;
+      --accent-hover: #3b7bff;
+      --success: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --zh-size: 22px;
+      --ja-size: 15px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Hiragino Sans", "Segoe UI", sans-serif;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding: 14px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 650;
+      letter-spacing: 0.2px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--warn);
+    }
+
+    .status-pill.ready .status-dot {
+      background: var(--success);
+    }
+
+    .status-pill.listening .status-dot {
+      background: #ef4444;
+      box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+      animation: pulse 1.4s infinite;
+    }
+
+    .status-pill.error .status-dot {
+      background: var(--danger);
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+      70% { box-shadow: 0 0 0 7px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      background: #232c40;
+      border-color: #364561;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+    }
+
+    button.danger:hover:not(:disabled) {
+      background: rgba(239, 68, 68, 0.28);
+    }
+
+    .subbar {
+      padding: 8px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .meter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .meter-track {
+      width: 120px;
+      height: 8px;
+      background: #0d111a;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+      transition: width 0.08s linear;
+    }
+
+    .telemetry-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: #0d111a;
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar button {
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .settings-drawer {
+      display: none;
+      padding: 12px 18px;
+      background: #101520;
+      border-bottom: 1px solid var(--border);
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+
+    .settings-drawer.open {
+      display: flex;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .field select,
+    .field input[type="password"],
+    .field input[type="text"] {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      min-width: 170px;
+    }
+
+    .field input[type="range"] {
+      width: 140px;
+      accent-color: var(--accent);
+    }
+
+    .field-check {
+      flex-direction: row;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 6px;
+      cursor: pointer;
+      user-select: none;
+      color: var(--text);
+    }
+
+    .field-check input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .banner {
+      display: none;
+      margin: 12px 18px 0;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+
+    .banner.show {
+      display: block;
+    }
+
+    .transcript-wrap {
+      position: relative;
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .empty-state {
+      margin: auto;
+      max-width: 520px;
+      text-align: center;
+      color: var(--text-muted);
+      line-height: 1.6;
+      padding: 24px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: rgba(19, 24, 35, 0.65);
+    }
+
+    .empty-state h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: var(--text);
+    }
+
+    .empty-state ol {
+      text-align: left;
+      margin: 10px 0 0;
+      padding-left: 20px;
+      font-size: 14px;
+    }
+
+    .row {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 15px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .row.interim {
+      border-style: dashed;
+      border-color: rgba(79, 140, 255, 0.6);
+      background: rgba(79, 140, 255, 0.08);
+    }
+
+    .row.streaming {
+      border-color: rgba(79, 140, 255, 0.45);
+    }
+
+    .row.streaming .zh {
+      color: #dbeafe;
+    }
+
+    .row.provisional {
+      border-left: 3px solid rgba(245, 158, 11, 0.6);
+    }
+
+    .ts {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 5px;
+      min-width: 44px;
+      user-select: none;
+    }
+
+    .row-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .zh {
+      font-size: var(--zh-size);
+      line-height: 1.5;
+      font-weight: 550;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .ja {
+      margin-top: 5px;
+      font-size: var(--ja-size);
+      line-height: 1.45;
+      color: var(--text-muted);
+      word-break: break-word;
+    }
+
+    .hide-ja .ja {
+      display: none;
+    }
+
+    .interim-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #93c5fd;
+      margin-bottom: 4px;
+    }
+
+    .interim-badge span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #60a5fa;
+      animation: pulse 1.2s infinite;
+    }
+
+    .jump-btn {
+      display: none;
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 20;
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .jump-btn.show {
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <div class="title-group">
+        <h1>日本語 → 繁體中文 Live Transcript</h1>
+        <div class="status-pill" id="statusPill">
+          <span class="status-dot"></span>
+          <span id="statusText">Connecting...</span>
+        </div>
+      </div>
+      <div class="controls">
+        <button class="primary" id="btnTab">Capture Chrome Tab Audio</button>
+        <button id="btnMic">Use Microphone</button>
+        <button class="danger" id="btnStop" disabled>Stop</button>
+      </div>
+    </header>
+
+    <div class="subbar">
+      <div class="meter-wrap">
+        <span>Input Level</span>
+        <div class="meter-track"><div class="meter-fill" id="meterFill"></div></div>
+        <span class="telemetry-pill" id="telemetryPill" title="ASR &amp; Translation latency">ASR — · MT —</span>
+      </div>
+      <div class="toolbar">
+        <button id="btnFontDown" title="Decrease font size">A-</button>
+        <button id="btnFontUp" title="Increase font size">A+</button>
+        <button id="btnToggleJa">Hide 日本語</button>
+        <button id="btnPip" title="Float always-on-top subtitle overlay">Float Subtitles (PiP)</button>
+        <button id="btnPipLock" style="display: none;" title="Toggle click-through so mouse clicks pass to the film underneath">Click-Through: OFF</button>
+        <button id="btnCopy">Copy All</button>
+        <button id="btnExportTxt">Export .txt</button>
+        <button id="btnExportSrt">Export .srt</button>
+        <button id="btnClear">Clear</button>
+        <button id="btnReset" title="Stop capture, clear transcript, and unload Local LLM to free memory">Reset</button>
+        <button id="btnSettings">Settings</button>
+      </div>
+    </div>
+
+    <div class="settings-drawer" id="settingsDrawer">
+      <div class="field">
+        <label for="sourceLangSelect">Source Language</label>
+        <select id="sourceLangSelect">
+          <option value="ja" selected>Japanese (日本語)</option>
+          <option value="auto">Auto Detect (自動偵測)</option>
+          <option value="en">English</option>
+          <option value="ko">Korean (한국어)</option>
+          <option value="zh">Chinese (中文 → 繁中字幕)</option>
+          <option value="fr">French (Français)</option>
+          <option value="de">German (Deutsch)</option>
+          <option value="es">Spanish (Español)</option>
+          <option value="it">Italian (Italiano)</option>
+          <option value="pt">Portuguese (Português)</option>
+          <option value="nl">Dutch (Nederlands)</option>
+          <option value="pl">Polish (Polski)</option>
+          <option value="el">Greek (Ελληνικά)</option>
+          <option value="ar">Arabic (العربية)</option>
+          <option value="vi">Vietnamese (Tiếng Việt)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="domainPresetSelect">Domain Preset</label>
+        <select id="domainPresetSelect">
+          <option value="casual" selected>Casual / Livestream / Variety</option>
+          <option value="drama">Drama / Film</option>
+          <option value="meeting">Meeting / Lecture</option>
+        </select>
+      </div>
+      <div class="field" id="asrModelField">
+        <label for="asrModelSelect">ASR Model (MLX)</label>
+        <select id="asrModelSelect">
+          <option value="mlx-community/cohere-transcribe-2.0-nano-8bit" selected>Cohere Transcribe 2 Nano (Default · Ultra Fast · 0.5 GB)</option>
+          <option value="mlx-community/cohere-transcribe-2.0-8bit">Cohere Transcribe 2 2B (High Accuracy · 2.4 GB)</option>
+          <option value="mlx-community/whisper-large-v3-turbo">Whisper Large v3 Turbo (1.5 GB)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="engineSelect">Translation Engine</label>
+        <select id="engineSelect">
+          <option value="local">Local LLM (MLX)</option>
+          <option value="gemini">Gemini API</option>
+        </select>
+      </div>
+      <div class="field" id="localModelField">
+        <label for="localModelSelect">Local MLX Model</label>
+        <select id="localModelSelect">
+          <option value="mlx-community/Qwen3-4B-Instruct-2507-4bit" selected>Qwen3-4B (Default · Ultra Fast · 2.3 GB)</option>
+          <option value="mlx-community/Qwen3.5-9B-4bit">Qwen3.5-9B (Fast · 6.0 GB)</option>
+          <option value="mlx-community/Qwen3-14B-4bit">Qwen3-14B (Best Quality · 8.3 GB)</option>
+        </select>
+      </div>
+      <div class="field" id="geminiModelField" style="display: none;">
+        <label for="geminiModelSelect">Gemini Model</label>
+        <select id="geminiModelSelect">
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+        </select>
+      </div>
+      <div class="field" id="geminiKeyField" style="display: none;">
+        <label for="geminiKeyInput">Gemini API Key (session only)</label>
+        <input type="password" id="geminiKeyInput" placeholder="AIza..." autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="pauseSlider">Pause Sensitivity: <span id="pauseVal">0.50s</span></label>
+        <input type="range" id="pauseSlider" min="0.25" max="1.20" step="0.05" value="0.50" />
+      </div>
+      <div class="field">
+        <label for="maxChunkSlider">Max Segment Length: <span id="maxChunkVal">6.0s</span></label>
+        <input type="range" id="maxChunkSlider" min="3.0" max="10.0" step="0.5" value="6.0" />
+      </div>
+      <label class="field field-check" for="clauseRefinementCheck">
+        <input type="checkbox" id="clauseRefinementCheck" checked />
+        <span>Clause Refinement</span>
+      </label>
+    </div>
+
+    <div class="banner" id="errorBanner"></div>
+
+    <main class="transcript-wrap" id="transcriptWrap">
+      <div class="empty-state" id="emptyState">
+        <h2>Ready to translate your Chrome video</h2>
+        <p>Keep your Japanese video open in another Chrome tab, then:</p>
+        <ol>
+          <li>Click <strong>Capture Chrome Tab Audio</strong> above.</li>
+          <li>Choose the <strong>Chrome Tab</strong> playing your video.</li>
+          <li>Make sure <strong>"Also share tab audio"</strong> is turned ON, then click Share.</li>
+        </ol>
+      </div>
+    </main>
+
+    <button class="jump-btn" id="jumpBtn">Jump to live ↓</button>
+  </div>
+
+  <script>
+    const statusPill = document.getElementById("statusPill");
+    const statusText = document.getElementById("statusText");
+    const telemetryPill = document.getElementById("telemetryPill");
+    const btnTab = document.getElementById("btnTab");
+    const btnMic = document.getElementById("btnMic");
+    const btnStop = document.getElementById("btnStop");
+    const meterFill = document.getElementById("meterFill");
+    const transcriptWrap = document.getElementById("transcriptWrap");
+    const emptyState = document.getElementById("emptyState");
+    const errorBanner = document.getElementById("errorBanner");
+    const jumpBtn = document.getElementById("jumpBtn");
+    const appEl = document.getElementById("app");
+
+    const btnFontDown = document.getElementById("btnFontDown");
+    const btnFontUp = document.getElementById("btnFontUp");
+    const btnToggleJa = document.getElementById("btnToggleJa");
+    const btnPip = document.getElementById("btnPip");
+    const btnPipLock = document.getElementById("btnPipLock");
+    const btnCopy = document.getElementById("btnCopy");
+    const btnExportTxt = document.getElementById("btnExportTxt");
+    const btnExportSrt = document.getElementById("btnExportSrt");
+    const btnClear = document.getElementById("btnClear");
+    const btnReset = document.getElementById("btnReset");
+    const btnSettings = document.getElementById("btnSettings");
+    const settingsDrawer = document.getElementById("settingsDrawer");
+
+    const sourceLangSelect = document.getElementById("sourceLangSelect");
+    const domainPresetSelect = document.getElementById("domainPresetSelect");
+    const asrModelField = document.getElementById("asrModelField");
+    const asrModelSelect = document.getElementById("asrModelSelect");
+    const engineSelect = document.getElementById("engineSelect");
+    const localModelField = document.getElementById("localModelField");
+    const localModelSelect = document.getElementById("localModelSelect");
+    const geminiModelField = document.getElementById("geminiModelField");
+    const geminiModelSelect = document.getElementById("geminiModelSelect");
+    const geminiKeyField = document.getElementById("geminiKeyField");
+    const geminiKeyInput = document.getElementById("geminiKeyInput");
+    const pauseSlider = document.getElementById("pauseSlider");
+    const pauseVal = document.getElementById("pauseVal");
+    const maxChunkSlider = document.getElementById("maxChunkSlider");
+    const maxChunkVal = document.getElementById("maxChunkVal");
+    const clauseRefinementCheck = document.getElementById("clauseRefinementCheck");
+
+    const LEGACY_SETTINGS_STORAGE_KEY = "jp_live_translator_settings_v1";
+    const PREV_SETTINGS_STORAGE_KEY = "jp_live_translator_settings_v2";
+    const SETTINGS_STORAGE_KEY = "jp_live_translator_settings_v3";
+    const ALLOWED_ENGINES = new Set(["local", "gemini"]);
+    const DEFAULT_ASR_MODEL = "mlx-community/cohere-transcribe-2.0-nano-8bit";
+    const ALLOWED_ASR_MODELS = new Set([
+      "mlx-community/cohere-transcribe-2.0-8bit",
+      "mlx-community/cohere-transcribe-2.0-nano-8bit",
+      "mlx-community/whisper-large-v3-turbo",
+    ]);
+    const DEFAULT_LOCAL_MODEL = "mlx-community/Qwen3-4B-Instruct-2507-4bit";
+    const ALLOWED_LOCAL_MODELS = new Set([
+      "mlx-community/Qwen3-4B-Instruct-2507-4bit",
+      "mlx-community/Qwen3.5-9B-4bit",
+      "mlx-community/Qwen3-14B-4bit",
+    ]);
+    const ALLOWED_GEMINI_MODELS = new Set(["gemini-2.5-flash", "gemini-2.5-flash-lite"]);
+    const DEFAULT_PAUSE_SEC = 0.50;
+    const DEFAULT_MAX_CHUNK_SEC = 6.0;
+    const DEFAULT_SOURCE_LANG = "ja";
+    const ALLOWED_SOURCE_LANGUAGES = new Set([
+      "ja", "auto", "en", "ko", "zh", "fr", "de", "es", "it", "pt", "nl", "pl", "el", "ar", "vi",
+    ]);
+    const DEFAULT_DOMAIN_PRESET = "casual";
+    const DOMAIN_PRESETS = {
+      casual: { pause_sec: 0.50, max_chunk_sec: 6.0 },
+      drama: { pause_sec: 0.65, max_chunk_sec: 7.0 },
+      meeting: { pause_sec: 0.60, max_chunk_sec: 8.5 },
+    };
+    const ALLOWED_DOMAIN_PRESETS = new Set(Object.keys(DOMAIN_PRESETS));
+
+    function shortAsrModelName(id) {
+      if (id === "mlx-community/cohere-transcribe-2.0-8bit") return "Cohere 2B";
+      if (id === "mlx-community/cohere-transcribe-2.0-nano-8bit") return "Cohere Nano";
+      if (id === "mlx-community/whisper-large-v3-turbo") return "Whisper v3 Turbo";
+      return "ASR";
+    }
+
+    function shortLocalModelName(id) {
+      if (id === "mlx-community/Qwen3-4B-Instruct-2507-4bit") return "Qwen3-4B";
+      if (id === "mlx-community/Qwen3.5-9B-4bit") return "Qwen3.5-9B";
+      if (id === "mlx-community/Qwen3-14B-4bit") return "Qwen3-14B";
+      return "Local LLM";
+    }
+
+    let ws = null;
+    let wsSessionId = 0;
+    let clientEpoch = 0;
+    let pendingAckEpoch = 0;
+    let activeServerSessionGen = null;
+    let modelState = "loading";
+    let llmState = "loading";
+    let activeLlmModel = DEFAULT_LOCAL_MODEL;
+    let vadBackend = "silero";
+    let asrBackend = "mlx";
+    let asrModel = DEFAULT_ASR_MODEL;
+    let hasSavedAsrModel = false;
+    let hasReceivedInitialStatus = false;
+    let lastServerAsrModel = null;
+    let pendingAsrModelSwitch = null;
+    let isCapturing = false;
+    let displayStream = null;
+    let audioCtx = null;
+    let workletNode = null;
+    let scriptNode = null;
+    let sourceNode = null;
+    let interimCard = null;
+    let interimState = null; // { ja, zh }
+    let autoScroll = true;
+    let entries = []; // { id, key, elapsed_sec, ja, zh, provisional }
+    const rowById = new Map(); // Map<string, HTMLElement>
+    const streamingIds = new Set(); // Set<string>
+    let zhSize = 22;
+    let jaSize = 15;
+    let showJa = true;
+    let lastAsrMs = null;
+    let lastMtMs = null;
+
+    function shouldAcceptTranscriptMessage(data) {
+      if (pendingAckEpoch > 0) return false;
+      if (
+        activeServerSessionGen !== null &&
+        typeof data.session_gen === "number" &&
+        data.session_gen < activeServerSessionGen
+      ) {
+        return false;
+      }
+      return true;
+    }
+
+    function makeRowKey(id) {
+      return id == null ? null : `${wsSessionId}:${id}`;
+    }
+
+    // Floating PiP state
+    let pipWin = null;
+    let pipFontSize = 26;
+    let pipShowJa = true;
+    let pipOpacityMode = "clear"; // "clear" | "tint" | "dark"
+    let pipClickThrough = false;
+    let nativeOverlayAvailable = false;
+    let nativeOverlayOpen = false;
+    let pendingNativeOpen = false;
+
+    function clampNum(val, min, max, fallback) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return fallback;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function syncSettingsUI() {
+      if (typeof asrModelField !== "undefined" && asrModelField && asrModelField.style) {
+        const isWhisperKit = typeof asrBackend !== "undefined" && asrBackend === "whisperkit";
+        asrModelField.style.display = isWhisperKit ? "none" : "flex";
+      }
+      const isLocal = engineSelect.value === "local";
+      const isGemini = engineSelect.value === "gemini";
+      localModelField.style.display = isLocal ? "flex" : "none";
+      geminiModelField.style.display = isGemini ? "flex" : "none";
+      geminiKeyField.style.display = isGemini ? "flex" : "none";
+      pauseVal.textContent = `${parseFloat(pauseSlider.value).toFixed(2)}s`;
+      maxChunkVal.textContent = `${parseFloat(maxChunkSlider.value).toFixed(1)}s`;
+    }
+
+    function loadSettings() {
+      const defaultAsrModel = typeof DEFAULT_ASR_MODEL !== "undefined" ? DEFAULT_ASR_MODEL : "";
+      const defaultLocalModel = typeof DEFAULT_LOCAL_MODEL !== "undefined" ? DEFAULT_LOCAL_MODEL : "";
+      const defaultPause = typeof DEFAULT_PAUSE_SEC !== "undefined" ? DEFAULT_PAUSE_SEC : 0.50;
+      const defaultMaxChunk = typeof DEFAULT_MAX_CHUNK_SEC !== "undefined" ? DEFAULT_MAX_CHUNK_SEC : 6.0;
+      const defaultSourceLang = typeof DEFAULT_SOURCE_LANG !== "undefined" ? DEFAULT_SOURCE_LANG : "ja";
+      const defaultDomainPreset = typeof DEFAULT_DOMAIN_PRESET !== "undefined" ? DEFAULT_DOMAIN_PRESET : "casual";
+
+      engineSelect.value = "local";
+      if (typeof sourceLangSelect !== "undefined" && sourceLangSelect) {
+        sourceLangSelect.value = defaultSourceLang;
+      }
+      if (typeof domainPresetSelect !== "undefined" && domainPresetSelect) {
+        domainPresetSelect.value = defaultDomainPreset;
+      }
+      if (typeof asrModelSelect !== "undefined" && asrModelSelect && defaultAsrModel) {
+        asrModelSelect.value = defaultAsrModel;
+      }
+      if (typeof hasSavedAsrModel !== "undefined") {
+        hasSavedAsrModel = false;
+      }
+      localModelSelect.value = defaultLocalModel;
+      pauseSlider.value = defaultPause.toFixed(2);
+      maxChunkSlider.value = defaultMaxChunk.toFixed(1);
+      try {
+        const rawV3 = localStorage.getItem(SETTINGS_STORAGE_KEY);
+        if (rawV3) {
+          const parsed = JSON.parse(rawV3);
+          if (parsed && typeof parsed === "object") {
+            if (ALLOWED_ENGINES.has(parsed.engine)) {
+              engineSelect.value = parsed.engine;
+            }
+            if (
+              typeof asrModelSelect !== "undefined" &&
+              asrModelSelect &&
+              typeof ALLOWED_ASR_MODELS !== "undefined" &&
+              defaultAsrModel
+            ) {
+              if (typeof parsed.asr_model === "string" && ALLOWED_ASR_MODELS.has(parsed.asr_model)) {
+                asrModelSelect.value = parsed.asr_model;
+                if (typeof hasSavedAsrModel !== "undefined") {
+                  hasSavedAsrModel = true;
+                }
+              } else {
+                asrModelSelect.value = defaultAsrModel;
+              }
+            }
+            if (ALLOWED_LOCAL_MODELS.has(parsed.local_model)) {
+              localModelSelect.value = parsed.local_model;
+            } else {
+              localModelSelect.value = defaultLocalModel;
+            }
+            if (ALLOWED_GEMINI_MODELS.has(parsed.gemini_model)) {
+              geminiModelSelect.value = parsed.gemini_model;
+            }
+            pauseSlider.value = clampNum(parsed.pause_sec, 0.25, 1.20, defaultPause).toFixed(2);
+            maxChunkSlider.value = clampNum(parsed.max_chunk_sec, 3.0, 10.0, defaultMaxChunk).toFixed(1);
+            if (typeof parsed.clause_refinement === "boolean") {
+              clauseRefinementCheck.checked = parsed.clause_refinement;
+            }
+            if (
+              typeof sourceLangSelect !== "undefined" &&
+              sourceLangSelect &&
+              typeof ALLOWED_SOURCE_LANGUAGES !== "undefined"
+            ) {
+              sourceLangSelect.value =
+                typeof parsed.source_lang === "string" && ALLOWED_SOURCE_LANGUAGES.has(parsed.source_lang)
+                  ? parsed.source_lang
+                  : defaultSourceLang;
+            }
+            if (
+              typeof domainPresetSelect !== "undefined" &&
+              domainPresetSelect &&
+              typeof ALLOWED_DOMAIN_PRESETS !== "undefined"
+            ) {
+              domainPresetSelect.value =
+                typeof parsed.domain_preset === "string" && ALLOWED_DOMAIN_PRESETS.has(parsed.domain_preset)
+                  ? parsed.domain_preset
+                  : defaultDomainPreset;
+            }
+          }
+        } else {
+          const rawV2 = typeof PREV_SETTINGS_STORAGE_KEY !== "undefined"
+            ? localStorage.getItem(PREV_SETTINGS_STORAGE_KEY)
+            : null;
+          if (rawV2) {
+            const parsed = JSON.parse(rawV2);
+            if (parsed && typeof parsed === "object") {
+              if (ALLOWED_ENGINES.has(parsed.engine)) {
+                engineSelect.value = parsed.engine;
+              }
+              if (ALLOWED_GEMINI_MODELS.has(parsed.gemini_model)) {
+                geminiModelSelect.value = parsed.gemini_model;
+              }
+              pauseSlider.value = clampNum(parsed.pause_sec, 0.25, 1.20, defaultPause).toFixed(2);
+              maxChunkSlider.value = clampNum(parsed.max_chunk_sec, 3.0, 10.0, defaultMaxChunk).toFixed(1);
+              if (typeof parsed.clause_refinement === "boolean") {
+                clauseRefinementCheck.checked = parsed.clause_refinement;
+              }
+            }
+            saveSettings();
+          } else {
+            const rawV1 = typeof LEGACY_SETTINGS_STORAGE_KEY !== "undefined"
+              ? localStorage.getItem(LEGACY_SETTINGS_STORAGE_KEY)
+              : null;
+            if (rawV1) {
+              const parsed = JSON.parse(rawV1);
+              if (parsed && typeof parsed === "object") {
+                if (ALLOWED_ENGINES.has(parsed.engine)) {
+                  engineSelect.value = parsed.engine;
+                }
+                if (ALLOWED_GEMINI_MODELS.has(parsed.gemini_model)) {
+                  geminiModelSelect.value = parsed.gemini_model;
+                }
+                if (typeof parsed.clause_refinement === "boolean") {
+                  clauseRefinementCheck.checked = parsed.clause_refinement;
+                }
+              }
+              saveSettings();
+            }
+          }
+        }
+      } catch {
+        // Ignore malformed localStorage entries
+      }
+      syncSettingsUI();
+    }
+
+    function saveSettings() {
+      const defaultAsrModel = typeof DEFAULT_ASR_MODEL !== "undefined" ? DEFAULT_ASR_MODEL : "";
+      const defaultLocalModel = typeof DEFAULT_LOCAL_MODEL !== "undefined" ? DEFAULT_LOCAL_MODEL : "";
+      const defaultSourceLang = typeof DEFAULT_SOURCE_LANG !== "undefined" ? DEFAULT_SOURCE_LANG : "ja";
+      const defaultDomainPreset = typeof DEFAULT_DOMAIN_PRESET !== "undefined" ? DEFAULT_DOMAIN_PRESET : "casual";
+      try {
+        const payload = {
+          engine: ALLOWED_ENGINES.has(engineSelect.value) ? engineSelect.value : "local",
+          local_model: ALLOWED_LOCAL_MODELS.has(localModelSelect.value)
+            ? localModelSelect.value
+            : defaultLocalModel,
+          ...(typeof asrModelSelect !== "undefined" && asrModelSelect && defaultAsrModel
+            ? {
+                asr_model:
+                  typeof ALLOWED_ASR_MODELS !== "undefined" && ALLOWED_ASR_MODELS.has(asrModelSelect.value)
+                    ? asrModelSelect.value
+                    : defaultAsrModel,
+              }
+            : {}),
+          ...(typeof sourceLangSelect !== "undefined" && sourceLangSelect
+            ? {
+                source_lang:
+                  typeof ALLOWED_SOURCE_LANGUAGES !== "undefined" && ALLOWED_SOURCE_LANGUAGES.has(sourceLangSelect.value)
+                    ? sourceLangSelect.value
+                    : defaultSourceLang,
+              }
+            : {}),
+          ...(typeof domainPresetSelect !== "undefined" && domainPresetSelect
+            ? {
+                domain_preset:
+                  typeof ALLOWED_DOMAIN_PRESETS !== "undefined" && ALLOWED_DOMAIN_PRESETS.has(domainPresetSelect.value)
+                    ? domainPresetSelect.value
+                    : defaultDomainPreset,
+              }
+            : {}),
+          gemini_model: geminiModelSelect.value,
+          pause_sec: parseFloat(pauseSlider.value),
+          max_chunk_sec: parseFloat(maxChunkSlider.value),
+          clause_refinement: clauseRefinementCheck.checked,
+        };
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(payload));
+      } catch {
+        // Ignore storage quota/privacy mode errors
+      }
+    }
+
+    function formatMMSS(sec) {
+      const total = Math.max(0, Math.floor(sec));
+      const m = String(Math.floor(total / 60)).padStart(2, "0");
+      const s = String(total % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function formatSRTTime(sec) {
+      const msTotal = Math.max(0, Math.round(sec * 1000));
+      const h = String(Math.floor(msTotal / 3600000)).padStart(2, "0");
+      const m = String(Math.floor((msTotal % 3600000) / 60000)).padStart(2, "0");
+      const s = String(Math.floor((msTotal % 60000) / 1000)).padStart(2, "0");
+      const ms = String(msTotal % 1000).padStart(3, "0");
+      return `${h}:${m}:${s},${ms}`;
+    }
+
+    function showBanner(msg) {
+      if (!msg) {
+        errorBanner.classList.remove("show");
+        errorBanner.textContent = "";
+        return;
+      }
+      errorBanner.textContent = msg;
+      errorBanner.classList.add("show");
+    }
+
+    function asrTelemetryPrefix() {
+      return typeof asrBackend !== "undefined" && asrBackend === "whisperkit" ? "ASR(ANE)" : "ASR";
+    }
+
+    function updateTelemetryUI(asrMs, mtMs) {
+      if (typeof asrMs === "number" && Number.isFinite(asrMs)) {
+        lastAsrMs = Math.max(0, Math.round(asrMs));
+      }
+      if (typeof mtMs === "number" && Number.isFinite(mtMs)) {
+        lastMtMs = Math.max(0, Math.round(mtMs));
+      }
+      const asrStr = lastAsrMs !== null ? `${lastAsrMs}ms` : "—";
+      const mtStr = mtMs === null && lastAsrMs !== null
+        ? "..."
+        : (lastMtMs !== null ? `${lastMtMs}ms` : "—");
+      const prefix = typeof asrTelemetryPrefix === "function"
+        ? asrTelemetryPrefix()
+        : (typeof asrBackend !== "undefined" && asrBackend === "whisperkit" ? "ASR(ANE)" : "ASR");
+      telemetryPill.textContent = `${prefix} ${asrStr} · MT ${mtStr}`;
+      const asrLabel = typeof shortAsrModelName === "function" && typeof asrModel !== "undefined" && asrModel
+        ? shortAsrModelName(asrModel)
+        : "Whisper";
+      telemetryPill.title = prefix === "ASR(ANE)"
+        ? "WhisperKit (ANE) ASR & Translation latency"
+        : `${asrLabel} ASR & Translation latency`;
+    }
+
+    function updateStatusUI() {
+      statusPill.classList.remove("ready", "listening", "error");
+      const activeEngine = engineSelect.value;
+      const currentAsrModel =
+        (typeof asrModel !== "undefined" && asrModel)
+          ? asrModel
+          : (typeof asrModelSelect !== "undefined" && asrModelSelect && asrModelSelect.value
+              ? asrModelSelect.value
+              : (typeof DEFAULT_ASR_MODEL !== "undefined" ? DEFAULT_ASR_MODEL : ""));
+      const asrShort =
+        typeof asrBackend !== "undefined" && asrBackend === "whisperkit"
+          ? "WhisperKit"
+          : (typeof shortAsrModelName === "function" && currentAsrModel
+              ? shortAsrModelName(currentAsrModel)
+              : "ASR");
+
+      if (modelState === "error") {
+        statusPill.classList.add("error");
+        statusText.textContent = "Model Error";
+        return;
+      }
+
+      if (isCapturing) {
+        statusPill.classList.add("listening");
+        if (modelState !== "ready") {
+          statusText.textContent = `Listening (${asrShort} loading...)`;
+        } else if (activeEngine === "gemini") {
+          statusText.textContent = "Listening (Gemini)";
+        } else {
+          const modelShort = shortLocalModelName(activeLlmModel || localModelSelect.value);
+          if (llmState === "ready") {
+            statusText.textContent = `Listening (${modelShort})`;
+          } else if (llmState === "error") {
+            statusText.textContent = `Listening (${modelShort} error)`;
+          } else {
+            statusText.textContent = `Listening (Loading ${modelShort}...)`;
+          }
+        }
+        return;
+      }
+
+      if (modelState === "ready") {
+        statusPill.classList.add("ready");
+        if (activeEngine === "gemini") {
+          statusText.textContent = "Ready (Gemini)";
+        } else {
+          const modelShort = shortLocalModelName(activeLlmModel || localModelSelect.value);
+          if (llmState === "ready") {
+            statusText.textContent = `Ready (${modelShort})`;
+          } else if (llmState === "unloaded") {
+            statusText.textContent = "Ready (LLM unloaded)";
+          } else if (llmState === "error") {
+            statusText.textContent = `Ready (${modelShort} error)`;
+          } else {
+            statusText.textContent = `Ready (Loading ${modelShort}...)`;
+          }
+        }
+      } else {
+        statusText.textContent = `Loading ${asrShort} ASR...`;
+      }
+    }
+
+    function populateSourceLanguages(list) {
+      if (!Array.isArray(list) || list.length === 0) return;
+      if (typeof ALLOWED_SOURCE_LANGUAGES !== "undefined") {
+        ALLOWED_SOURCE_LANGUAGES.clear();
+        for (const item of list) {
+          if (item && typeof item.code === "string" && item.code) {
+            ALLOWED_SOURCE_LANGUAGES.add(item.code);
+          }
+        }
+      }
+      if (
+        typeof sourceLangSelect === "undefined" ||
+        !sourceLangSelect ||
+        typeof document === "undefined" ||
+        typeof document.createElement !== "function"
+      ) {
+        return;
+      }
+      const prev = sourceLangSelect.value;
+      sourceLangSelect.innerHTML = "";
+      for (const item of list) {
+        if (!item || typeof item.code !== "string") continue;
+        const opt = document.createElement("option");
+        opt.value = item.code;
+        opt.textContent = item.label || item.code;
+        sourceLangSelect.appendChild(opt);
+      }
+      const fallback = typeof DEFAULT_SOURCE_LANG !== "undefined" ? DEFAULT_SOURCE_LANG : "ja";
+      if (typeof ALLOWED_SOURCE_LANGUAGES !== "undefined" && ALLOWED_SOURCE_LANGUAGES.has(prev)) {
+        sourceLangSelect.value = prev;
+      } else if (typeof ALLOWED_SOURCE_LANGUAGES !== "undefined" && ALLOWED_SOURCE_LANGUAGES.has(fallback)) {
+        sourceLangSelect.value = fallback;
+      }
+    }
+
+    function populateDomainPresets(list) {
+      if (!Array.isArray(list) || list.length === 0) return;
+      if (typeof ALLOWED_DOMAIN_PRESETS !== "undefined") {
+        ALLOWED_DOMAIN_PRESETS.clear();
+      }
+      for (const item of list) {
+        if (!item || typeof item.id !== "string" || !item.id) continue;
+        if (typeof ALLOWED_DOMAIN_PRESETS !== "undefined") {
+          ALLOWED_DOMAIN_PRESETS.add(item.id);
+        }
+        if (
+          typeof DOMAIN_PRESETS !== "undefined" &&
+          typeof item.pause_sec === "number" &&
+          typeof item.max_chunk_sec === "number"
+        ) {
+          DOMAIN_PRESETS[item.id] = {
+            pause_sec: item.pause_sec,
+            max_chunk_sec: item.max_chunk_sec,
+          };
+        }
+      }
+      if (
+        typeof domainPresetSelect === "undefined" ||
+        !domainPresetSelect ||
+        typeof document === "undefined" ||
+        typeof document.createElement !== "function"
+      ) {
+        return;
+      }
+      const prev = domainPresetSelect.value;
+      domainPresetSelect.innerHTML = "";
+      for (const item of list) {
+        if (!item || typeof item.id !== "string") continue;
+        const opt = document.createElement("option");
+        opt.value = item.id;
+        opt.textContent = item.label || item.id;
+        domainPresetSelect.appendChild(opt);
+      }
+      const fallback = typeof DEFAULT_DOMAIN_PRESET !== "undefined" ? DEFAULT_DOMAIN_PRESET : "casual";
+      if (typeof ALLOWED_DOMAIN_PRESETS !== "undefined" && ALLOWED_DOMAIN_PRESETS.has(prev)) {
+        domainPresetSelect.value = prev;
+      } else if (typeof ALLOWED_DOMAIN_PRESETS !== "undefined" && ALLOWED_DOMAIN_PRESETS.has(fallback)) {
+        domainPresetSelect.value = fallback;
+      }
+    }
+
+    function sendConfig(options = {}) {
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
+      const { includeAsrModel = true } = options;
+      const payload = {
+        type: "config",
+        engine: ALLOWED_ENGINES.has(engineSelect.value) ? engineSelect.value : "local",
+        local_model: localModelSelect.value,
+        gemini_model: geminiModelSelect.value,
+        gemini_api_key: geminiKeyInput.value.trim(),
+        pause_sec: parseFloat(pauseSlider.value),
+        max_chunk_sec: parseFloat(maxChunkSlider.value),
+        clause_refinement: clauseRefinementCheck.checked,
+      };
+      if (typeof sourceLangSelect !== "undefined" && sourceLangSelect && sourceLangSelect.value) {
+        payload.source_lang = sourceLangSelect.value;
+      }
+      if (typeof domainPresetSelect !== "undefined" && domainPresetSelect && domainPresetSelect.value) {
+        payload.domain_preset = domainPresetSelect.value;
+      }
+      if (
+        includeAsrModel &&
+        typeof asrModelSelect !== "undefined" &&
+        asrModelSelect &&
+        (typeof asrBackend === "undefined" || asrBackend !== "whisperkit")
+      ) {
+        payload.asr_model = asrModelSelect.value;
+      }
+      ws.send(JSON.stringify(payload));
+    }
+
+    function connectWebSocket() {
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      hasReceivedInitialStatus = false;
+      lastServerAsrModel = null;
+      pendingAsrModelSwitch = null;
+      ws = new WebSocket(`${proto}//${location.host}/ws`);
+      ws.binaryType = "arraybuffer";
+
+      ws.onopen = () => {
+        wsSessionId += 1;
+        pendingAckEpoch = 0;
+        activeServerSessionGen = null;
+        hasReceivedInitialStatus = false;
+        lastServerAsrModel = null;
+        pendingAsrModelSwitch = null;
+        streamingIds.clear();
+        updateStatusUI();
+        sendConfig({ includeAsrModel: hasSavedAsrModel });
+      };
+
+      ws.onmessage = (ev) => {
+        if (typeof ev.data !== "string") return;
+        let data;
+        try {
+          data = JSON.parse(ev.data);
+        } catch {
+          return;
+        }
+
+        if (data.type === "status") {
+          modelState = data.state || "loading";
+          if (typeof data.llm_state === "string") {
+            llmState = data.llm_state;
+          }
+          if (typeof data.llm_model === "string" && ALLOWED_LOCAL_MODELS.has(data.llm_model)) {
+            activeLlmModel = data.llm_model;
+          }
+          if (typeof data.vad_backend === "string") {
+            vadBackend = data.vad_backend;
+          }
+          if (Array.isArray(data.source_languages) && typeof populateSourceLanguages === "function") {
+            populateSourceLanguages(data.source_languages);
+          }
+          if (Array.isArray(data.domain_presets) && typeof populateDomainPresets === "function") {
+            populateDomainPresets(data.domain_presets);
+          }
+          if (typeof data.asr_model === "string") {
+            asrModel = data.asr_model;
+            if (
+              pendingAsrModelSwitch !== null &&
+              (data.asr_model === pendingAsrModelSwitch || data.state === "error")
+            ) {
+              pendingAsrModelSwitch = null;
+            }
+            const backendForStatus = typeof data.asr_backend === "string" ? data.asr_backend : asrBackend;
+            if (
+              backendForStatus === "mlx" &&
+              ALLOWED_ASR_MODELS.has(data.asr_model) &&
+              asrModelSelect &&
+              (
+                (!hasReceivedInitialStatus && !hasSavedAsrModel) ||
+                (pendingAsrModelSwitch === null && lastServerAsrModel !== null && data.asr_model !== lastServerAsrModel)
+              )
+            ) {
+              asrModelSelect.value = data.asr_model;
+            }
+            lastServerAsrModel = data.asr_model || lastServerAsrModel;
+          } else if (data.state === "error" && pendingAsrModelSwitch !== null) {
+            pendingAsrModelSwitch = null;
+          }
+          if (typeof data.asr_backend === "string") {
+            asrBackend = data.asr_backend;
+            if (telemetryPill) {
+              telemetryPill.title = asrBackend === "whisperkit"
+                ? "WhisperKit (ANE) ASR & Translation latency"
+                : `${shortAsrModelName(asrModel)} ASR & Translation latency`;
+            }
+            if (lastAsrMs === null && lastMtMs === null) {
+              resetTelemetryUI();
+            } else {
+              updateTelemetryUI();
+            }
+          }
+          if (typeof data.native_overlay_available === "boolean" && typeof nativeOverlayAvailable !== "undefined") {
+            nativeOverlayAvailable = data.native_overlay_available;
+          }
+          if (typeof data.overlay_open === "boolean" && typeof nativeOverlayOpen !== "undefined") {
+            nativeOverlayOpen = data.overlay_open;
+          }
+          if (typeof data.overlay_click_through === "boolean" && typeof pipClickThrough !== "undefined") {
+            pipClickThrough = data.overlay_click_through;
+          }
+          hasReceivedInitialStatus = true;
+          syncSettingsUI();
+          if (data.state === "error") {
+            showBanner(data.message);
+          }
+          updateStatusUI();
+          if (typeof updatePipButtonUI === "function") updatePipButtonUI();
+        } else if (data.type === "overlay_status") {
+          if (typeof pendingNativeOpen !== "undefined") pendingNativeOpen = false;
+          if (typeof nativeOverlayOpen !== "undefined") nativeOverlayOpen = Boolean(data.open);
+          if (typeof pipClickThrough !== "undefined") pipClickThrough = Boolean(data.click_through);
+          if (typeof updatePipButtonUI === "function") updatePipButtonUI();
+          if (data.open) {
+            if (typeof renderPip === "function") renderPip();
+          } else if (data.error) {
+            if (typeof openBrowserPip === "function") openBrowserPip();
+          }
+        } else if (data.type === "overlay_prefs") {
+          if (typeof data.font_size === "number" && Number.isFinite(data.font_size) && typeof pipFontSize !== "undefined") {
+            pipFontSize = clampNum(data.font_size, 16, 44, pipFontSize);
+          }
+          if (typeof data.show_ja === "boolean" && typeof pipShowJa !== "undefined") {
+            pipShowJa = data.show_ja;
+          }
+          if (
+            (data.opacity_mode === "clear" || data.opacity_mode === "tint" || data.opacity_mode === "dark") &&
+            typeof pipOpacityMode !== "undefined"
+          ) {
+            pipOpacityMode = data.opacity_mode;
+          }
+          if (typeof renderPip === "function") renderPip();
+        } else if (data.type === "cleared" || data.type === "stopped" || data.type === "reset") {
+          const ackEpoch = typeof data.client_epoch === "number" ? data.client_epoch : null;
+          if (pendingAckEpoch > 0 && ackEpoch !== null && ackEpoch < pendingAckEpoch) {
+            return;
+          }
+          pendingAckEpoch = 0;
+          if (typeof data.session_gen === "number") {
+            activeServerSessionGen = data.session_gen;
+          }
+        } else if (data.type === "interim" || data.type === "final_ja" || data.type === "final_delta" || data.type === "final") {
+          if (!shouldAcceptTranscriptMessage(data)) return;
+          if (data.type === "interim") {
+            renderInterim(data.ja, data.zh);
+          } else if (data.type === "final_ja") {
+            handleFinalJa(data);
+          } else if (data.type === "final_delta") {
+            handleFinalDelta(data);
+          } else if (data.type === "final") {
+            handleFinal(data);
+          }
+        } else if (data.type === "error") {
+          showBanner(data.message);
+        }
+      };
+
+      ws.onclose = () => {
+        for (const key of streamingIds) {
+          const row = rowById.get(key);
+          if (row) row.classList.remove("streaming");
+        }
+        streamingIds.clear();
+        if (typeof pendingNativeOpen !== "undefined") pendingNativeOpen = false;
+        if (typeof nativeOverlayOpen !== "undefined") nativeOverlayOpen = false;
+        if (typeof pipClickThrough !== "undefined") pipClickThrough = false;
+        if (typeof updatePipButtonUI === "function") updatePipButtonUI();
+        statusPill.classList.remove("ready", "listening", "error");
+        statusText.textContent = "Reconnecting...";
+        setTimeout(connectWebSocket, 1500);
+      };
+    }
+
+    function scrollToBottomIfPinned() {
+      if (autoScroll) {
+        transcriptWrap.scrollTop = transcriptWrap.scrollHeight;
+      }
+    }
+
+    function createRowElement(entry, isStreaming) {
+      const row = document.createElement("div");
+      row.className = "row";
+      if (isStreaming) row.classList.add("streaming");
+      if (entry.provisional) row.classList.add("provisional");
+      if (entry.id != null) row.dataset.id = String(entry.id);
+
+      const tsEl = document.createElement("div");
+      tsEl.className = "ts";
+      tsEl.textContent = formatMMSS(entry.elapsed_sec || 0);
+
+      const bodyEl = document.createElement("div");
+      bodyEl.className = "row-body";
+
+      const zhEl = document.createElement("div");
+      zhEl.className = "zh";
+      zhEl.textContent = entry.zh || "";
+
+      const jaEl = document.createElement("div");
+      jaEl.className = "ja";
+      jaEl.textContent = entry.ja || "";
+
+      bodyEl.appendChild(zhEl);
+      bodyEl.appendChild(jaEl);
+      row.appendChild(tsEl);
+      row.appendChild(bodyEl);
+      return row;
+    }
+
+    function renderInterim(ja, zh) {
+      if (!ja && !zh) return;
+      if (emptyState) emptyState.style.display = "none";
+      interimState = { ja: ja || "", zh: zh || "" };
+
+      if (!interimCard) {
+        interimCard = document.createElement("div");
+        interimCard.className = "row interim";
+        interimCard.innerHTML = `
+          <div class="ts">LIVE</div>
+          <div class="row-body">
+            <div class="interim-badge"><span></span>Listening...</div>
+            <div class="zh"></div>
+            <div class="ja"></div>
+          </div>
+        `;
+        transcriptWrap.appendChild(interimCard);
+      }
+      interimCard.querySelector(".zh").textContent = interimState.zh;
+      interimCard.querySelector(".ja").textContent = interimState.ja;
+      scrollToBottomIfPinned();
+      renderPip();
+    }
+
+    function clearInterim() {
+      interimState = null;
+      if (interimCard) {
+        interimCard.remove();
+        interimCard = null;
+      }
+      renderPip();
+    }
+
+    function handleFinalJa(data) {
+      if (emptyState) emptyState.style.display = "none";
+      clearInterim();
+      updateTelemetryUI(data.asr_ms, null);
+
+      const segId = data.id;
+      const repId = data.replaces_id;
+      const segKey = makeRowKey(segId);
+      const repKey = makeRowKey(repId);
+
+      if (repKey != null && rowById.has(repKey)) {
+        const row = rowById.get(repKey);
+        rowById.delete(repKey);
+        if (segKey != null) rowById.set(segKey, row);
+        streamingIds.delete(repKey);
+        if (segKey != null) streamingIds.add(segKey);
+
+        if (segId != null) row.dataset.id = String(segId);
+        row.classList.add("streaming");
+        row.classList.remove("provisional");
+        row.querySelector(".ts").textContent = formatMMSS(data.elapsed_sec || 0);
+        row.querySelector(".ja").textContent = data.ja || "";
+        // Keep existing .zh visible with streaming styling until first final_delta/final arrives
+
+        const entry = entries.find((e) => e.key === repKey || (e.key == null && e.id === repId));
+        if (entry) {
+          entry.id = segId;
+          entry.key = segKey;
+          entry.elapsed_sec = data.elapsed_sec;
+          entry.ja = data.ja || "";
+          entry.provisional = false;
+        }
+      } else if (segKey != null && rowById.has(segKey)) {
+        const row = rowById.get(segKey);
+        row.classList.add("streaming");
+        streamingIds.add(segKey);
+        row.querySelector(".ja").textContent = data.ja || "";
+        const entry = entries.find((e) => e.key === segKey || (e.key == null && e.id === segId));
+        if (entry) {
+          entry.ja = data.ja || "";
+        }
+      } else {
+        const entry = {
+          id: segId,
+          key: segKey,
+          elapsed_sec: data.elapsed_sec || 0,
+          ja: data.ja || "",
+          zh: "",
+          provisional: false,
+        };
+        entries.push(entry);
+        const row = createRowElement(entry, true);
+        if (segKey != null) {
+          rowById.set(segKey, row);
+          streamingIds.add(segKey);
+        }
+        transcriptWrap.appendChild(row);
+      }
+
+      scrollToBottomIfPinned();
+      renderPip();
+    }
+
+    function handleFinalDelta(data) {
+      const segId = data.id;
+      const segKey = makeRowKey(segId);
+      const row = segKey != null ? rowById.get(segKey) : null;
+      if (row) {
+        row.classList.add("streaming");
+        row.querySelector(".zh").textContent = data.zh || "";
+      }
+      const entry = entries.find((e) => e.key === segKey || (e.key == null && e.id === segId));
+      if (entry) {
+        entry.zh = data.zh || "";
+      }
+      scrollToBottomIfPinned();
+      renderPip();
+    }
+
+    function handleFinal(data) {
+      if (emptyState) emptyState.style.display = "none";
+
+      const segId = data.id;
+      const repId = data.replaces_id;
+      const segKey = makeRowKey(segId);
+      const repKey = makeRowKey(repId);
+      const existingKey =
+        segKey != null && rowById.has(segKey)
+          ? segKey
+          : (repKey != null && rowById.has(repKey) ? repKey : null);
+
+      // Only clear interim as a legacy fallback when neither id nor replaces_id is in rowById
+      if (existingKey === null) {
+        clearInterim();
+      }
+
+      updateTelemetryUI(data.asr_ms, data.mt_ms);
+
+      const provisional = Boolean(data.provisional);
+
+      if (existingKey !== null) {
+        const row = rowById.get(existingKey);
+        if (existingKey !== segKey && segKey != null) {
+          rowById.delete(existingKey);
+          rowById.set(segKey, row);
+        }
+        streamingIds.delete(existingKey);
+        if (segKey != null) streamingIds.delete(segKey);
+
+        if (segId != null) row.dataset.id = String(segId);
+        row.classList.remove("streaming");
+        row.classList.toggle("provisional", provisional);
+        row.querySelector(".ts").textContent = formatMMSS(data.elapsed_sec || 0);
+        row.querySelector(".zh").textContent = data.zh || "";
+        row.querySelector(".ja").textContent = data.ja || "";
+
+        const entry = entries.find((e) => e.key === existingKey);
+        if (entry) {
+          entry.id = segId;
+          entry.key = segKey;
+          entry.elapsed_sec = data.elapsed_sec;
+          entry.ja = data.ja || "";
+          entry.zh = data.zh || "";
+          entry.provisional = provisional;
+        } else {
+          entries.push({
+            id: segId,
+            key: segKey,
+            elapsed_sec: data.elapsed_sec || 0,
+            ja: data.ja || "",
+            zh: data.zh || "",
+            provisional,
+          });
+        }
+      } else {
+        const entry = {
+          id: segId,
+          key: segKey,
+          elapsed_sec: data.elapsed_sec || 0,
+          ja: data.ja || "",
+          zh: data.zh || "",
+          provisional,
+        };
+        entries.push(entry);
+        const row = createRowElement(entry, false);
+        if (segKey != null) {
+          rowById.set(segKey, row);
+        }
+        transcriptWrap.appendChild(row);
+      }
+
+      scrollToBottomIfPinned();
+      renderPip();
+    }
+
+    // ---- Floating PiP Window ----
+    function computePipLines() {
+      const finalized = entries.filter((e) => !streamingIds.has(e.key));
+      const streaming = entries.filter((e) => streamingIds.has(e.key));
+      const hasLive = streaming.length > 0 || Boolean(interimState && (interimState.ja || interimState.zh));
+      const recentFinal = finalized.slice(-2);
+      const lines = [];
+
+      recentFinal.forEach((entry, idx) => {
+        const state = (hasLive || idx < recentFinal.length - 1) ? "past" : "current";
+        lines.push({ zh: entry.zh || "", ja: entry.ja || "", state });
+      });
+
+      streaming.forEach((entry) => {
+        lines.push({ zh: entry.zh || "", ja: entry.ja || "", state: "live" });
+      });
+
+      if (interimState && (interimState.ja || interimState.zh)) {
+        lines.push({ zh: interimState.zh || "", ja: interimState.ja || "", state: "live" });
+      }
+
+      return lines;
+    }
+
+    function buildOverlayPayload() {
+      return {
+        lines: computePipLines(),
+        font_size: pipFontSize,
+        show_ja: pipShowJa,
+        opacity_mode: pipOpacityMode,
+        click_through: pipClickThrough,
+      };
+    }
+
+    function updatePipButtonUI() {
+      const browserOpen = Boolean(pipWin && !pipWin.closed);
+      const open = nativeOverlayOpen || browserOpen;
+      btnPip.textContent = open ? "Close PiP" : "Float Subtitles (PiP)";
+      btnPip.classList.toggle("primary", open);
+      if (btnPipLock) {
+        btnPipLock.style.display = nativeOverlayOpen ? "inline-block" : "none";
+        btnPipLock.textContent = pipClickThrough ? "Click-Through: ON" : "Click-Through: OFF";
+        btnPipLock.classList.toggle("primary", pipClickThrough);
+      }
+    }
+
+    function cleanupPip() {
+      pipWin = null;
+      updatePipButtonUI();
+    }
+
+    function closePip() {
+      if (pipWin && !pipWin.closed) {
+        try { pipWin.close(); } catch {}
+      }
+      cleanupPip();
+    }
+
+    function buildPipDocument(win) {
+      const doc = win.document;
+      doc.open();
+      doc.write(`<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>Live Subtitles PiP</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      border: none;
+      outline: none;
+      color-scheme: dark;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Hiragino Sans", sans-serif;
+      color: #f8fafc;
+      transition: background 0.18s ease;
+    }
+    body.clear {
+      background: transparent;
+    }
+    body.tint .pip-stage-inner {
+      background: rgba(0, 0, 0, 0.36);
+      border-radius: 10px;
+      padding: 6px 14px;
+    }
+    body.dark {
+      background: rgba(11, 14, 20, 0.78);
+    }
+    .pip-toolbar {
+      position: fixed;
+      top: 6px;
+      right: 8px;
+      display: flex;
+      gap: 4px;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      z-index: 10;
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      border: none;
+      border-radius: 999px;
+      padding: 3px 6px;
+    }
+    body:hover .pip-toolbar,
+    .pip-toolbar:focus-within {
+      opacity: 1;
+    }
+    .pip-toolbar button {
+      appearance: none;
+      border: none;
+      background: rgba(30, 41, 59, 0.78);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .pip-toolbar button:hover {
+      background: rgba(59, 130, 246, 0.45);
+    }
+    .pip-toolbar button.active {
+      background: #4f8cff;
+      color: #fff;
+    }
+    .pip-stage {
+      height: 100%;
+      padding: 8px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      text-align: center;
+      overflow-y: auto;
+    }
+    .pip-stage-inner {
+      width: 100%;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: background 0.18s ease;
+    }
+    .pip-empty {
+      margin: auto;
+      font-size: 13px;
+      color: #e2e8f0;
+      text-align: center;
+      text-shadow: 0 0 4px rgba(0, 0, 0, 0.95), 0 1px 3px rgba(0, 0, 0, 0.95);
+    }
+    .pip-line {
+      line-height: 1.38;
+    }
+    .pip-zh {
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow: 0 0 4px rgba(0, 0, 0, 0.95), 0 1px 3px rgba(0, 0, 0, 0.95), 1px 1px 2px rgba(0, 0, 0, 0.95), -1px -1px 2px rgba(0, 0, 0, 0.95), 1px -1px 2px rgba(0, 0, 0, 0.95), -1px 1px 2px rgba(0, 0, 0, 0.95);
+      word-break: break-word;
+    }
+    .pip-ja {
+      color: #e2e8f0;
+      margin-top: 2px;
+      text-shadow: 0 0 4px rgba(0, 0, 0, 0.95), 0 1px 3px rgba(0, 0, 0, 0.95), 1px 1px 2px rgba(0, 0, 0, 0.95), -1px -1px 2px rgba(0, 0, 0, 0.95), 1px -1px 2px rgba(0, 0, 0, 0.95), -1px 1px 2px rgba(0, 0, 0, 0.95);
+      word-break: break-word;
+    }
+    .pip-line.live .pip-zh {
+      color: #93c5fd;
+    }
+    .pip-line.past {
+      opacity: 0.76;
+    }
+    body.hide-ja .pip-ja {
+      display: none;
+    }
+  </style>
+</head>
+<body class="clear">
+  <div class="pip-toolbar">
+    <button id="pipFontDown" title="Decrease subtitle font">A-</button>
+    <button id="pipFontUp" title="Increase subtitle font">A+</button>
+    <button id="pipToggleJa" title="Toggle Japanese text">JP</button>
+    <button id="pipToggleOpacity" title="Cycle Clear/Tint/Dark background">Clear</button>
+  </div>
+  <div class="pip-stage" id="pipStage">
+    <div class="pip-stage-inner" id="pipStageInner"></div>
+  </div>
+</body>
+</html>`);
+      doc.close();
+
+      doc.getElementById("pipFontDown").addEventListener("click", () => {
+        pipFontSize = Math.max(16, pipFontSize - 2);
+        renderPip();
+      });
+      doc.getElementById("pipFontUp").addEventListener("click", () => {
+        pipFontSize = Math.min(44, pipFontSize + 2);
+        renderPip();
+      });
+      doc.getElementById("pipToggleJa").addEventListener("click", () => {
+        pipShowJa = !pipShowJa;
+        renderPip();
+      });
+      doc.getElementById("pipToggleOpacity").addEventListener("click", () => {
+        if (pipOpacityMode === "clear") {
+          pipOpacityMode = "tint";
+        } else if (pipOpacityMode === "tint") {
+          pipOpacityMode = "dark";
+        } else {
+          pipOpacityMode = "clear";
+        }
+        renderPip();
+      });
+
+      win.addEventListener("pagehide", cleanupPip);
+      win.addEventListener("beforeunload", cleanupPip);
+    }
+
+    function renderPip() {
+      if (nativeOverlayOpen && ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "overlay_update", ...buildOverlayPayload() }));
+      }
+      if (!pipWin || pipWin.closed) {
+        if (pipWin) cleanupPip();
+        return;
+      }
+      const doc = pipWin.document;
+      const stage = doc.getElementById("pipStage");
+      const stageInner = doc.getElementById("pipStageInner") || stage;
+      if (!stage || !stageInner) return;
+
+      doc.body.classList.toggle("clear", pipOpacityMode === "clear");
+      doc.body.classList.toggle("tint", pipOpacityMode === "tint");
+      doc.body.classList.toggle("dark", pipOpacityMode === "dark");
+      doc.body.classList.toggle("hide-ja", !pipShowJa);
+
+      const jaBtn = doc.getElementById("pipToggleJa");
+      if (jaBtn) jaBtn.classList.toggle("active", pipShowJa);
+      const opBtn = doc.getElementById("pipToggleOpacity");
+      if (opBtn) {
+        opBtn.textContent = pipOpacityMode === "clear" ? "Clear" : (pipOpacityMode === "tint" ? "Tint" : "Dark");
+      }
+
+      const lines = computePipLines();
+      stageInner.innerHTML = "";
+
+      if (lines.length === 0) {
+        const empty = doc.createElement("div");
+        empty.className = "pip-empty";
+        empty.textContent = "Waiting for Japanese speech...";
+        stageInner.appendChild(empty);
+        return;
+      }
+
+      const jaPx = Math.max(11, Math.round(pipFontSize * 0.68));
+      const appendPipLine = (zh, ja, state) => {
+        const wrap = doc.createElement("div");
+        wrap.className = `pip-line ${state || ""}`.trim();
+
+        const zhEl = doc.createElement("div");
+        zhEl.className = "pip-zh";
+        zhEl.style.fontSize = `${pipFontSize}px`;
+        zhEl.textContent = zh || (state === "live" ? "…" : "");
+
+        const jaEl = doc.createElement("div");
+        jaEl.className = "pip-ja";
+        jaEl.style.fontSize = `${jaPx}px`;
+        jaEl.textContent = ja || "";
+
+        wrap.appendChild(zhEl);
+        wrap.appendChild(jaEl);
+        stageInner.appendChild(wrap);
+      };
+
+      lines.forEach((line) => {
+        appendPipLine(line.zh, line.ja, line.state);
+      });
+
+      stage.scrollTop = stage.scrollHeight;
+    }
+
+    async function openBrowserPip() {
+      if (pipWin && !pipWin.closed) return;
+      try {
+        if ("documentPictureInPicture" in window && window.documentPictureInPicture) {
+          pipWin = await window.documentPictureInPicture.requestWindow({
+            width: 760,
+            height: 165,
+            disallowReturnToOpener: true,
+          });
+        } else {
+          pipWin = window.open("", "jpLivePip", "width=760,height=165,popup=yes");
+        }
+      } catch {
+        pipWin = window.open("", "jpLivePip", "width=760,height=165,popup=yes");
+      }
+
+      if (!pipWin) {
+        showBanner("Could not open floating PiP window (popups may be blocked).");
+        return;
+      }
+
+      buildPipDocument(pipWin);
+      updatePipButtonUI();
+      renderPip();
+    }
+
+    async function togglePip() {
+      if (nativeOverlayOpen || pendingNativeOpen) {
+        nativeOverlayOpen = false;
+        pendingNativeOpen = false;
+        pipClickThrough = false;
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "overlay_close" }));
+        }
+        updatePipButtonUI();
+        return;
+      }
+
+      if (pipWin && !pipWin.closed) {
+        closePip();
+        return;
+      }
+
+      if (nativeOverlayAvailable && ws && ws.readyState === WebSocket.OPEN) {
+        pendingNativeOpen = true;
+        ws.send(JSON.stringify({ type: "overlay_open", ...buildOverlayPayload() }));
+        return;
+      }
+
+      await openBrowserPip();
+    }
+
+    function closeAllPipOnUnload() {
+      closePip();
+      if (nativeOverlayOpen && ws && ws.readyState === WebSocket.OPEN) {
+        try {
+          ws.send(JSON.stringify({ type: "overlay_close" }));
+        } catch {}
+      }
+      nativeOverlayOpen = false;
+      pendingNativeOpen = false;
+      pipClickThrough = false;
+    }
+
+    btnPip.addEventListener("click", togglePip);
+    if (btnPipLock) {
+      btnPipLock.addEventListener("click", () => {
+        pipClickThrough = !pipClickThrough;
+        updatePipButtonUI();
+        renderPip();
+      });
+    }
+    window.addEventListener("pagehide", closeAllPipOnUnload);
+    window.addEventListener("beforeunload", closeAllPipOnUnload);
+
+    transcriptWrap.addEventListener("scroll", () => {
+      const dist = transcriptWrap.scrollHeight - transcriptWrap.scrollTop - transcriptWrap.clientHeight;
+      autoScroll = dist < 48;
+      jumpBtn.classList.toggle("show", !autoScroll);
+    });
+
+    jumpBtn.addEventListener("click", () => {
+      autoScroll = true;
+      jumpBtn.classList.remove("show");
+      transcriptWrap.scrollTop = transcriptWrap.scrollHeight;
+    });
+
+    // ---- Audio Worklet & Phase-Accumulator Boxcar Downsampler ----
+    const WORKLET_CODE = `
+      class PcmDownsampler extends AudioWorkletProcessor {
+        constructor() {
+          super();
+          this.targetRate = 16000;
+          this.chunkSize = 1024; // 64 ms = 2 Silero VAD frames (512 samples each)
+          this.phase = 0;
+          this.tail = new Float32Array(0);
+          this.buffer = [];
+        }
+
+        process(inputs) {
+          const input = inputs[0];
+          if (!input || input.length === 0) return true;
+          const chCount = input.length;
+          const frames = input[0].length;
+          if (frames === 0) return true;
+
+          // Mix all channels to mono
+          const mono = new Float32Array(frames);
+          for (let c = 0; c < chCount; c++) {
+            const ch = input[c];
+            for (let i = 0; i < frames; i++) {
+              mono[i] += ch[i] / chCount;
+            }
+          }
+
+          if (sampleRate === this.targetRate) {
+            // Fast path: already at 16 kHz via AudioContext native sinc resampler
+            for (let i = 0; i < frames; i++) {
+              this.buffer.push(mono[i]);
+            }
+          } else {
+            // Fallback path: continuous phase-accumulator boxcar averaging
+            const tailLen = this.tail.length;
+            const combined = new Float32Array(tailLen + frames);
+            if (tailLen > 0) combined.set(this.tail, 0);
+            combined.set(mono, tailLen);
+
+            const N = combined.length;
+            const ratio = sampleRate / this.targetRate;
+            let startPos = this.phase;
+
+            while (startPos + ratio <= N) {
+              const endPos = startPos + ratio;
+              const iStart = Math.floor(startPos);
+              const iEnd = Math.floor(endPos);
+              let sum = 0;
+
+              if (iStart === iEnd) {
+                sum = combined[iStart] * (endPos - startPos);
+              } else {
+                sum = combined[iStart] * (iStart + 1 - startPos);
+                for (let k = iStart + 1; k < iEnd; k++) {
+                  sum += combined[k];
+                }
+                if (iEnd < N && endPos > iEnd) {
+                  sum += combined[iEnd] * (endPos - iEnd);
+                }
+              }
+
+              this.buffer.push(sum / ratio);
+              startPos = endPos;
+            }
+
+            const consumed = Math.floor(startPos);
+            this.tail = combined.slice(consumed);
+            this.phase = startPos - consumed;
+          }
+
+          while (this.buffer.length >= this.chunkSize) {
+            const slice = this.buffer.splice(0, this.chunkSize);
+            const pcm16 = new Int16Array(this.chunkSize);
+            let sumSq = 0;
+            for (let i = 0; i < this.chunkSize; i++) {
+              const clamped = Math.max(-1, Math.min(1, slice[i]));
+              sumSq += clamped * clamped;
+              pcm16[i] = clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff;
+            }
+            const rms = Math.sqrt(sumSq / this.chunkSize);
+            this.port.postMessage({ pcm: pcm16.buffer, rms }, [pcm16.buffer]);
+          }
+          return true;
+        }
+      }
+      registerProcessor("pcm-downsampler", PcmDownsampler);
+    `;
+
+    function createFallbackDownsampler(inputSampleRate, onChunk) {
+      const targetRate = 16000;
+      const chunkSize = 1024;
+      let phase = 0;
+      let tail = new Float32Array(0);
+      const buffer = [];
+
+      return function pushAudioBuffer(audioBuffer) {
+        const chCount = audioBuffer.numberOfChannels;
+        const frames = audioBuffer.length;
+        if (chCount === 0 || frames === 0) return;
+
+        const mono = new Float32Array(frames);
+        for (let c = 0; c < chCount; c++) {
+          const ch = audioBuffer.getChannelData(c);
+          for (let i = 0; i < frames; i++) {
+            mono[i] += ch[i] / chCount;
+          }
+        }
+
+        if (inputSampleRate === targetRate) {
+          for (let i = 0; i < frames; i++) {
+            buffer.push(mono[i]);
+          }
+        } else {
+          const tailLen = tail.length;
+          const combined = new Float32Array(tailLen + frames);
+          if (tailLen > 0) combined.set(tail, 0);
+          combined.set(mono, tailLen);
+
+          const N = combined.length;
+          const ratio = inputSampleRate / targetRate;
+          let startPos = phase;
+
+          while (startPos + ratio <= N) {
+            const endPos = startPos + ratio;
+            const iStart = Math.floor(startPos);
+            const iEnd = Math.floor(endPos);
+            let sum = 0;
+
+            if (iStart === iEnd) {
+              sum = combined[iStart] * (endPos - startPos);
+            } else {
+              sum = combined[iStart] * (iStart + 1 - startPos);
+              for (let k = iStart + 1; k < iEnd; k++) {
+                sum += combined[k];
+              }
+              if (iEnd < N && endPos > iEnd) {
+                sum += combined[iEnd] * (endPos - iEnd);
+              }
+            }
+
+            buffer.push(sum / ratio);
+            startPos = endPos;
+          }
+
+          const consumed = Math.floor(startPos);
+          tail = combined.slice(consumed);
+          phase = startPos - consumed;
+        }
+
+        while (buffer.length >= chunkSize) {
+          const slice = buffer.splice(0, chunkSize);
+          const pcm16 = new Int16Array(chunkSize);
+          let sumSq = 0;
+          for (let i = 0; i < chunkSize; i++) {
+            const clamped = Math.max(-1, Math.min(1, slice[i]));
+            sumSq += clamped * clamped;
+            pcm16[i] = clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff;
+          }
+          onChunk(pcm16.buffer, Math.sqrt(sumSq / chunkSize));
+        }
+      };
+    }
+
+    async function startAudioPipeline(stream) {
+      showBanner("");
+      displayStream = stream;
+      const audioTracks = stream.getAudioTracks();
+      const audioOnlyStream = new MediaStream(audioTracks);
+
+      audioCtx = new AudioContext({ sampleRate: 16000 });
+      if (audioCtx.state === "suspended") {
+        await audioCtx.resume();
+      }
+      sourceNode = audioCtx.createMediaStreamSource(audioOnlyStream);
+
+      const handleChunk = (buffer, rms) => {
+        if (!isCapturing) return;
+        const pct = Math.min(100, Math.round(rms * 550));
+        meterFill.style.width = `${pct}%`;
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(buffer);
+        }
+      };
+
+      if (audioCtx.audioWorklet) {
+        const blob = new Blob([WORKLET_CODE], { type: "application/javascript" });
+        const url = URL.createObjectURL(blob);
+        try {
+          await audioCtx.audioWorklet.addModule(url);
+          workletNode = new AudioWorkletNode(audioCtx, "pcm-downsampler");
+          workletNode.port.onmessage = (e) => handleChunk(e.data.pcm, e.data.rms);
+          sourceNode.connect(workletNode);
+          // Connect to a muted gain node so Chrome keeps the graph active without echo
+          const silentGain = audioCtx.createGain();
+          silentGain.gain.value = 0;
+          workletNode.connect(silentGain);
+          silentGain.connect(audioCtx.destination);
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      } else {
+        // ScriptProcessorNode fallback with identical 1024-sample phase-accumulator boxcar downsampler
+        scriptNode = audioCtx.createScriptProcessor(4096, 2, 1);
+        const pushAudioBuffer = createFallbackDownsampler(audioCtx.sampleRate, handleChunk);
+        scriptNode.onaudioprocess = (ev) => pushAudioBuffer(ev.inputBuffer);
+        sourceNode.connect(scriptNode);
+        const silentGain = audioCtx.createGain();
+        silentGain.gain.value = 0;
+        scriptNode.connect(silentGain);
+        silentGain.connect(audioCtx.destination);
+      }
+
+      isCapturing = true;
+      btnTab.disabled = true;
+      btnMic.disabled = true;
+      btnStop.disabled = false;
+      updateStatusUI();
+
+      if (
+        engineSelect.value === "local" &&
+        llmState === "unloaded" &&
+        ws &&
+        ws.readyState === WebSocket.OPEN
+      ) {
+        ws.send(JSON.stringify({ type: "warmup_llm" }));
+      }
+
+      audioTracks.forEach((track) => {
+        track.onended = () => {
+          stopCapture();
+        };
+      });
+    }
+
+    function resetTelemetryUI() {
+      lastAsrMs = null;
+      lastMtMs = null;
+      const prefix = typeof asrTelemetryPrefix === "function"
+        ? asrTelemetryPrefix()
+        : (typeof asrBackend !== "undefined" && asrBackend === "whisperkit" ? "ASR(ANE)" : "ASR");
+      telemetryPill.textContent = `${prefix} — · MT —`;
+      const asrLabel = typeof shortAsrModelName === "function" && typeof asrModel !== "undefined" && asrModel
+        ? shortAsrModelName(asrModel)
+        : "Whisper";
+      telemetryPill.title = prefix === "ASR(ANE)"
+        ? "WhisperKit (ANE) ASR & Translation latency"
+        : `${asrLabel} ASR & Translation latency`;
+    }
+
+    function clearTranscriptUI(options = {}) {
+      const { clearBanner = false } = options;
+      wsSessionId += 1;
+      entries = [];
+      rowById.clear();
+      streamingIds.clear();
+      clearInterim();
+      transcriptWrap.querySelectorAll(".row").forEach((el) => el.remove());
+      if (emptyState) emptyState.style.display = "block";
+      if (clearBanner) showBanner("");
+      resetTelemetryUI();
+      renderPip();
+    }
+
+    async function stopCapture(options = {}) {
+      const { sendStop = true } = options;
+      if (!isCapturing && !displayStream && !audioCtx && !workletNode && !scriptNode && !sourceNode) return;
+      isCapturing = false;
+      wsSessionId += 1;
+      btnTab.disabled = false;
+      btnMic.disabled = false;
+      btnStop.disabled = true;
+
+      const wNode = workletNode;
+      const sNode = scriptNode;
+      const srcNode = sourceNode;
+      const ctx = audioCtx;
+      const stream = displayStream;
+      workletNode = null;
+      scriptNode = null;
+      sourceNode = null;
+      audioCtx = null;
+      displayStream = null;
+
+      if (wNode) {
+        if (wNode.port) {
+          wNode.port.onmessage = null;
+        }
+        try { wNode.disconnect(); } catch {}
+      }
+      if (sNode) {
+        sNode.onaudioprocess = null;
+        try { sNode.disconnect(); } catch {}
+      }
+      if (srcNode) {
+        try { srcNode.disconnect(); } catch {}
+      }
+
+      if (sendStop && ws && ws.readyState === WebSocket.OPEN) {
+        clientEpoch += 1;
+        pendingAckEpoch = clientEpoch;
+        ws.send(JSON.stringify({ type: "stop", client_epoch: clientEpoch }));
+      }
+      clearInterim();
+      meterFill.style.width = "0%";
+      updateStatusUI();
+
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+      }
+      if (ctx) {
+        try { await ctx.close(); } catch {}
+      }
+    }
+
+    async function resetSession() {
+      await stopCapture({ sendStop: false });
+      clearTranscriptUI({ clearBanner: true });
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        clientEpoch += 1;
+        pendingAckEpoch = clientEpoch;
+        ws.send(JSON.stringify({ type: "reset", client_epoch: clientEpoch }));
+      } else {
+        fetch("/reset", { method: "POST" }).catch(() => {});
+      }
+    }
+
+    btnTab.addEventListener("click", async () => {
+      showBanner("");
+      try {
+        const stream = await navigator.mediaDevices.getDisplayMedia({
+          video: true,
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false,
+          },
+          preferCurrentTab: false,
+          systemAudio: "include",
+          surfaceSwitching: "include",
+        });
+
+        if (stream.getAudioTracks().length === 0) {
+          stream.getTracks().forEach((t) => t.stop());
+          showBanner(
+            'No audio track detected! Please click "Capture Chrome Tab Audio" again, select the Chrome Tab playing your video, and make sure "Also share tab audio" is toggled ON.'
+          );
+          return;
+        }
+        await startAudioPipeline(stream);
+      } catch (err) {
+        if (err && err.name !== "NotAllowedError") {
+          showBanner(`Could not capture tab audio: ${err.message || err}`);
+        }
+      }
+    });
+
+    btnMic.addEventListener("click", async () => {
+      showBanner("");
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: false,
+            noiseSuppression: false,
+            autoGainControl: false,
+          },
+        });
+        await startAudioPipeline(stream);
+      } catch (err) {
+        showBanner(`Could not access microphone: ${err.message || err}`);
+      }
+    });
+
+    btnStop.addEventListener("click", () => {
+      stopCapture();
+    });
+
+    btnFontDown.addEventListener("click", () => {
+      zhSize = Math.max(15, zhSize - 2);
+      jaSize = Math.max(12, jaSize - 1);
+      document.documentElement.style.setProperty("--zh-size", `${zhSize}px`);
+      document.documentElement.style.setProperty("--ja-size", `${jaSize}px`);
+    });
+
+    btnFontUp.addEventListener("click", () => {
+      zhSize = Math.min(36, zhSize + 2);
+      jaSize = Math.min(24, jaSize + 1);
+      document.documentElement.style.setProperty("--zh-size", `${zhSize}px`);
+      document.documentElement.style.setProperty("--ja-size", `${jaSize}px`);
+    });
+
+    btnToggleJa.addEventListener("click", () => {
+      showJa = !showJa;
+      appEl.classList.toggle("hide-ja", !showJa);
+      btnToggleJa.textContent = showJa ? "Hide 日本語" : "Show 日本語";
+    });
+
+    btnCopy.addEventListener("click", async () => {
+      if (entries.length === 0) return;
+      const text = entries
+        .map((e) => `[${formatMMSS(e.elapsed_sec)}] ${e.zh}\n${e.ja}`)
+        .join("\n\n");
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = btnCopy.textContent;
+        btnCopy.textContent = "Copied!";
+        setTimeout(() => { btnCopy.textContent = orig; }, 1400);
+      } catch (err) {
+        showBanner(`Copy failed: ${err}`);
+      }
+    });
+
+    function downloadFile(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    btnExportTxt.addEventListener("click", () => {
+      if (entries.length === 0) return;
+      const content = entries
+        .map((e) => `[${formatMMSS(e.elapsed_sec)}]\n繁中: ${e.zh}\n日文: ${e.ja}`)
+        .join("\n\n");
+      downloadFile("jp-zh-transcript.txt", content);
+    });
+
+    btnExportSrt.addEventListener("click", () => {
+      if (entries.length === 0) return;
+      const srt = entries
+        .map((e, idx) => {
+          const prevEnd = idx > 0 ? entries[idx - 1].elapsed_sec : Math.max(0, e.elapsed_sec - 3);
+          const startSec = Math.max(0, Math.min(prevEnd, e.elapsed_sec - 0.5));
+          const endSec = Math.max(startSec + 0.5, e.elapsed_sec);
+          return `${idx + 1}\n${formatSRTTime(startSec)} --> ${formatSRTTime(endSec)}\n${e.zh}\n${e.ja}`;
+        })
+        .join("\n\n");
+      downloadFile("jp-zh-transcript.srt", srt);
+    });
+
+    btnClear.addEventListener("click", () => {
+      clearTranscriptUI();
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        clientEpoch += 1;
+        pendingAckEpoch = clientEpoch;
+        ws.send(JSON.stringify({ type: "clear", client_epoch: clientEpoch }));
+      }
+    });
+
+    btnReset.addEventListener("click", () => {
+      resetSession();
+    });
+
+    btnSettings.addEventListener("click", () => {
+      settingsDrawer.classList.toggle("open");
+    });
+
+    function onSettingChanged(ev) {
+      const isExplicitAsrEvent = Boolean(
+        ev && typeof asrModelSelect !== "undefined" && asrModelSelect && ev.target === asrModelSelect
+      );
+      const isImplicitAsrChange = Boolean(
+        !ev &&
+        typeof asrModelSelect !== "undefined" &&
+        asrModelSelect &&
+        typeof asrModel !== "undefined" &&
+        asrModelSelect.value !== asrModel
+      );
+      if (isExplicitAsrEvent || isImplicitAsrChange) {
+        if (typeof hasSavedAsrModel !== "undefined") {
+          hasSavedAsrModel = true;
+        }
+        if (typeof pendingAsrModelSwitch !== "undefined") {
+          pendingAsrModelSwitch = asrModelSelect.value;
+        }
+      }
+      if (
+        ev &&
+        typeof domainPresetSelect !== "undefined" &&
+        domainPresetSelect &&
+        ev.target === domainPresetSelect &&
+        typeof DOMAIN_PRESETS !== "undefined" &&
+        DOMAIN_PRESETS[domainPresetSelect.value]
+      ) {
+        const presetMeta = DOMAIN_PRESETS[domainPresetSelect.value];
+        if (typeof pauseSlider !== "undefined" && pauseSlider && typeof presetMeta.pause_sec === "number") {
+          pauseSlider.value = presetMeta.pause_sec.toFixed(2);
+        }
+        if (typeof maxChunkSlider !== "undefined" && maxChunkSlider && typeof presetMeta.max_chunk_sec === "number") {
+          maxChunkSlider.value = presetMeta.max_chunk_sec.toFixed(1);
+        }
+      }
+      syncSettingsUI();
+      saveSettings();
+      updateStatusUI();
+      const shouldSendAsr =
+        isExplicitAsrEvent ||
+        isImplicitAsrChange ||
+        (typeof hasSavedAsrModel !== "undefined" && hasSavedAsrModel);
+      sendConfig({ includeAsrModel: shouldSendAsr });
+    }
+
+    if (sourceLangSelect) {
+      sourceLangSelect.addEventListener("change", onSettingChanged);
+    }
+    if (domainPresetSelect) {
+      domainPresetSelect.addEventListener("change", onSettingChanged);
+    }
+    if (asrModelSelect) {
+      asrModelSelect.addEventListener("change", onSettingChanged);
+    }
+    engineSelect.addEventListener("change", onSettingChanged);
+    localModelSelect.addEventListener("change", onSettingChanged);
+    geminiModelSelect.addEventListener("change", onSettingChanged);
+    geminiKeyInput.addEventListener("change", sendConfig);
+    pauseSlider.addEventListener("input", onSettingChanged);
+    maxChunkSlider.addEventListener("input", onSettingChanged);
+    clauseRefinementCheck.addEventListener("change", onSettingChanged);
+
+    loadSettings();
+    updateStatusUI();
+    connectWebSocket();
+  </script>
+</body>
+</html>

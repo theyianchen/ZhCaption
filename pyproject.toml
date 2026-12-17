@@ -1,0 +1,16 @@
+[project]
+name = "jp-live-translator"
+version = "0.1.0"
+description = "Pure-local live speech-to-Traditional-Chinese subtitle translator for Apple Silicon"
+requires-python = ">=3.12"
+dependencies = [
+    "mlx-whisper",
+    "mlx-audio @ git+https://github.com/Blaizzy/mlx-audio.git",
+    "mlx-lm",
+    "pysilero-vad",
+    "fastapi",
+    "uvicorn[standard]",
+    "websockets",
+    "numpy",
+    "httpx",
+]

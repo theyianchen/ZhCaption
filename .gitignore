@@ -1,0 +1,9 @@
+.venv/
+.tools/
+__pycache__/
+*.py[cod]
+.DS_Store
+.env
+.pytest_cache/
+macos/.build/
+build/
