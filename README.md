@@ -1,4 +1,4 @@
-# ZhCaption — JP → 繁體中文 Live Transcript（Apple Silicon 即時語音翻譯字幕）
+# ZhCaption — 多國語言 → 繁體中文 Live Transcript（Apple Silicon 即時語音翻譯字幕）
 
 [繁體中文介紹（台灣）](#繁體中文介紹) · [本機建置與安裝](#本機建置與安裝) · [English Overview](#english-overview) · [Models & Licenses](#models--third-party-licenses)
 
@@ -7,7 +7,7 @@
 <a id="繁體中文介紹"></a>
 ## 繁體中文介紹
 
-這是一款專為 **Apple Silicon Mac（M 系列晶片）** 打造的**100% 本機離線、免費開源**即時語音辨識與**台灣繁體中文翻譯字幕**工具，特別針對日文直播、YouTube 影片、Vlog、動畫影劇與線上會議調校（也支援英文、韓文、中文等多語辨識與自動偵測）。
+這是一款專為 **Apple Silicon Mac（M 系列晶片）** 打造的**100% 本機離線、免費開源**即時語音辨識與**台灣繁體中文翻譯字幕**工具，支援直播、YouTube 影片、Vlog、動畫影劇與線上會議（也支援日、英、韓文等14種多語辨識與自動偵測）。
 
 所有語音偵測（Silero VAD）、語音轉文字（Cohere Transcribe 2 / Whisper）與翻譯模型（Qwen3 MLX）都在你的 Mac 上透過 Apple Metal 執行，**完全不上傳音訊、不依賴 Google 翻譯、也不必註冊或登入 Hugging Face**。如果你想追求更高的雲端翻譯品質，也可以在設定中選用自己的 **Gemini API Key**（僅保存在記憶體中，不會寫入硬碟）。
 
@@ -17,7 +17,7 @@
 - **兩種使用方式（皆可從原始碼本機建置）：**
   1. **原生 macOS 選單列 App（`ZhCaption.app`）：** 直接透過 CoreAudio Process Tap 擷取指定 App 或系統音訊（免裝虛擬音效卡），並提供無邊框、可穿透點擊（Click-through）的透明浮動字幕視窗，看全螢幕影片也不搶焦點。
   2. **Chrome 網頁版（`http://127.0.0.1:8765`）：** 透過瀏覽器擷取單一 Chrome 分頁音訊或麥克風，並支援原生 macOS 透明浮動字幕視窗或瀏覽器 Picture-in-Picture。
-- **台灣用語優先：** 內建專屬翻譯提示詞，自動將常見詞彙轉換為台灣習慣的繁體中文（如「影片」、「直播」、「軟體」、「品質」、「頻道」），並支援即時逐字串流輸出與語意子句合併（Clause Refinement），避免長句被切得零零碎碎。
+- **台灣繁體：** 內建專屬翻譯提示詞，自動將常見詞彙轉換為台灣習慣的繁體中文（如「影片」、「直播」、「軟體」、「品質」、「頻道」），並支援即時逐字串流輸出與語意子句合併（Clause Refinement），避免長句被切得零零碎碎。
 - **可切換本機模型與情境預設：** 支援 **Cohere Transcribe 2 Nano / 2B** 與 **Whisper Large v3 Turbo** 語音模型，搭配 **Qwen3-4B / Qwen3.5-9B / Qwen3-14B** 翻譯模型，並提供 Casual（直播/YouTube）、Drama（日劇/動畫）與 Meeting（會議/教學）預設參數。
 
 ---
